@@ -1,0 +1,75 @@
+name: CD - Azure App Service ($0 F1 Free Tier)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Test & Build Web App
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install, lint, test & build
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Prepare production bundle
+        run: |
+          cd dist
+          npm ci --omit=dev
+
+      - name: Upload Azure artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: azure-webapp
+          path: dist/
+          retention-days: 3
+
+  deploy-azure:
+    name: Deploy to Azure App Service (F1 Free)
+    needs: test-and-build
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_AZURE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    environment: production-azure
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: azure-webapp
+          path: dist/
+
+      - name: Azure Login (OIDC Federated Identity)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: dist
+
+      - name: Smoke test deployed Azure URL
+        run: |
+          curl --fail --retry 5 --retry-delay 10 "https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net/health"

@@ -1,0 +1,19 @@
+{
+  "name": "cicd-github-actions-demo",
+  "version": "1.0.0",
+  "description": "Demo CI/CD zero-touch với GitHub Actions và AWS Lambda / Azure App Service ($0 Free Tier)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "lint": "node --check src/app.js src/server.js src/lambda.js scripts/build.js tests/app.test.js",
+    "build": "node scripts/build.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "serverless-http": "^3.2.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
