@@ -3,7 +3,7 @@ const express = require('express');
 const app = express();
 app.use(express.json());
 
-const APP_VERSION = process.env.APP_VERSION || '1.0.0';
+const APP_VERSION = process.env.APP_VERSION || '1.1.0';
 const CLOUD_PROVIDER = process.env.CLOUD_PROVIDER || 'local';
 
 // Simple HTML dashboard so the deployed URL looks great in a browser
@@ -49,7 +49,7 @@ app.get('/api/sum', (req, res) => {
   if (Number.isNaN(a) || Number.isNaN(b)) {
     return res.status(400).json({ error: 'Invalid numbers: a and b must be numeric' });
   }
-  return res.status(200).json({ a, b, sum: a - b });
+  return res.status(200).json({ a, b, sum: a + b });
 });
 
 module.exports = app;
