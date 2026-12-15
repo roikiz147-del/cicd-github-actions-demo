@@ -119,7 +119,7 @@ app.get('/api/sum', (req, res) => {
   if (Number.isNaN(a) || Number.isNaN(b)) {
     return res.status(400).json({ error: 'Invalid numbers: a and b must be numeric' });
   }
-  return res.status(200).json({ a, b, sum: a + b });
+  return res.status(200).json({ a, b, sum: a + b 
 });
 
 module.exports = app;
