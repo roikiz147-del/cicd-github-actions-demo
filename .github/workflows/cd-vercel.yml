@@ -1,0 +1,53 @@
+name: CD - Vercel ($0 Free Tier)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    name: Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install, lint, test & build
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+
+  deploy-vercel:
+    name: Deploy to Vercel
+    needs: test-and-build
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_VERCEL_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    environment: production-vercel
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Deploy to Vercel Production & Smoke Test
+        env:
+          CLOUD_PROVIDER: vercel
+        run: |
+          DEPLOY_URL=$(npx --yes vercel@latest deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}")
+          echo "Deployed URL: $DEPLOY_URL"
+          echo "DEPLOY_URL=$DEPLOY_URL" >> "$GITHUB_ENV"
+          curl --fail --retry 3 --retry-delay 5 "$DEPLOY_URL/health"
