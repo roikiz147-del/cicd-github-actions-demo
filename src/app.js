@@ -1,35 +1,30 @@
 const express = require('express');
+const { renderDashboard } = require('./dashboard');
 
 const app = express();
 app.use(express.json());
 
-const APP_VERSION = process.env.APP_VERSION || '1.1.0';
-const CLOUD_PROVIDER = process.env.CLOUD_PROVIDER || 'local';
+const APP_VERSION = process.env.APP_VERSION || '1.2.0';
+const CLOUD_PROVIDER = process.env.CLOUD_PROVIDER || (process.env.VERCEL ? 'vercel' : 'local');
+const COMMIT_SHA = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || 'local').slice(0, 7);
+const BUILT_AT = new Date().toISOString().slice(0, 10);
 
-// Simple HTML dashboard so the deployed URL looks great in a browser
+// Allow cross-origin health & smoke-test checks from GitHub Pages
+app.use(['/health', '/api/sum'], (req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  next();
+});
+
+// Shared data-terminal dashboard
 app.get('/', (req, res) => {
-  res.status(200).send(`<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <title>CI/CD GitHub Actions Demo</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 48px auto; padding: 0 16px; background: #0f172a; color: #e2e8f0; }
-    .card { background: #1e293b; border-radius: 12px; padding: 24px; border: 1px solid #334155; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #10b981; color: #022c22; font-weight: 700; font-size: 12px; }
-    code { background: #0f172a; padding: 2px 6px; border-radius: 4px; color: #38bdf8; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <span class="badge">DEPLOYED ZERO-TOUCH</span>
-    <h1>CI/CD GitHub Actions Demo</h1>
-    <p>Environment: <code>${CLOUD_PROVIDER}</code></p>
-    <p>Version: <code>${APP_VERSION}</code></p>
-    <p>Health endpoint: <a href="/health" style="color:#38bdf8">/health</a></p>
-  </div>
-</body>
-</html>`);
+  res.status(200).send(renderDashboard({
+    defaultTarget: 'vercel',
+    version: APP_VERSION,
+    environment: CLOUD_PROVIDER,
+    commit: COMMIT_SHA,
+    builtAt: BUILT_AT,
+    nodeVersion: process.version
+  }));
 });
 
 // Health check endpoint used by CI/CD smoke tests after deployment

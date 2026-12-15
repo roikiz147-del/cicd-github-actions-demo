@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test tests/*.test.js",
-    "lint": "node --check src/app.js src/server.js api/index.js scripts/build.js tests/app.test.js",
+    "lint": "node --check src/app.js src/dashboard.js src/server.js api/index.js scripts/build.js tests/app.test.js",
     "build": "node scripts/build.js"
   },
   "dependencies": {
