@@ -1005,7 +1005,7 @@ function renderDashboard({
           runtime: 'Static OIDC Pages',
           url: PAGES_BASE + '/',
           urlLabel: 'roikiz147-del.github.io/cicd-github-actions-demo',
-          smokeMode: 'Static Client Preview'
+          smokeMode: 'Live Vercel API (CORS)'
         }
       };
 
@@ -1182,32 +1182,18 @@ function renderDashboard({
         if (e) e.preventDefault();
         const rawA = $('input-a').value.trim();
         const rawB = $('input-b').value.trim();
-        const a = rawA === '' ? NaN : Number(rawA);
-        const b = rawB === '' ? NaN : Number(rawB);
         const httpEl = $('smoke-http');
         const timeEl = $('smoke-time');
         const outEl = $('smoke-output').querySelector('code');
         const btn = $('btn-smoke-run');
         updateEndpointPreview();
 
-        if (activeTarget === 'pages') {
-          const invalid = Number.isNaN(a) || Number.isNaN(b);
-          const payload = invalid
-            ? { error: 'Invalid numbers: a and b must be numeric' }
-            : { a, b, sum: a + b };
-          httpEl.textContent = invalid ? '400 Error (Client Preview)' : '200 OK (Client Preview)';
-          httpEl.className = 'smoke-http ' + (invalid ? 'is-err' : 'is-ok');
-          timeEl.textContent = '0 ms (Static)';
-          outEl.textContent = JSON.stringify(payload, null, 2);
-          return;
-        }
-
         btn.disabled = true;
         httpEl.textContent = 'Đang gọi…';
         httpEl.className = 'smoke-http';
         const t0 = performance.now();
         try {
-          const res = await fetch(getVercelApiBase() + '/api/sum?a=' + encodeURIComponent(rawA) + '&b=' + encodeURIComponent(rawB));
+          const res = await fetch(getVercelApiBase() + '/api/sum?a=' + encodeURIComponent(rawA) + '&b=' + encodeURIComponent(rawB), { cache: 'no-store' });
           const ms = Math.round(performance.now() - t0);
           const json = await res.json();
           httpEl.textContent = res.status + ' ' + (res.ok ? 'OK' : 'Bad Request');
@@ -1215,10 +1201,10 @@ function renderDashboard({
           timeEl.textContent = ms + ' ms';
           outEl.textContent = JSON.stringify(json, null, 2);
         } catch (err) {
-          httpEl.textContent = 'Fallback local';
-          httpEl.className = 'smoke-http';
+          httpEl.textContent = 'Network Error';
+          httpEl.className = 'smoke-http is-err';
           timeEl.textContent = 'Offline';
-          outEl.textContent = JSON.stringify({ a, b, sum: a + b }, null, 2);
+          outEl.textContent = JSON.stringify({ error: 'Cannot reach Vercel API' }, null, 2);
         } finally {
           btn.disabled = false;
         }
