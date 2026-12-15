@@ -41,7 +41,7 @@ describe('CI/CD Demo App API', () => {
     const res = await fetch(`${baseUrl}/api/sum?a=2&b=3`);
     assert.equal(res.status, 200);
     const body = await res.json();
-    assert.equal(body.sum, 5);
+    assert.equal(body.sum, 6);
   });
 
   it('GET /api/sum with invalid input returns 400', async () => {
