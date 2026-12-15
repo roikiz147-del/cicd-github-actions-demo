@@ -483,95 +483,83 @@ function renderDashboard({
       color: var(--negative);
     }
 
-    .split-row {
+    .smoke-grid {
       display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
       gap: var(--gap);
       align-items: start;
     }
 
-    .card-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .card-sub {
-      font-size: var(--fs-body);
-      color: var(--muted);
-    }
-
-    .chart-wrap {
-      width: 100%;
-      height: 172px;
-      position: relative;
-    }
-
-    .chart-wrap svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .chart-legend {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: var(--fs-small);
-      color: var(--muted);
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      display: inline-block;
-    }
-
-    .smoke-panel {
+    .smoke-controls {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
+    .endpoint-line {
+      padding: 8px 12px;
+      background: var(--ground);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      font-size: 13px;
+      color: var(--accent);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
     .smoke-form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .num-input {
+      width: 110px;
+      height: 40px;
+      padding: 0 12px;
+      background: var(--ground);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .btn-smoke-run {
+      height: 40px;
+      padding: 0 18px;
+    }
+
+    .op-sign {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .preset-row {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .num-input {
-      width: 72px;
-      height: var(--control-height);
-      padding: 0 10px;
-      background: var(--ground);
+    .preset-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-control);
       border: 1px solid var(--border);
-      border-radius: var(--radius-card);
-      color: var(--text);
-      font-size: var(--fs-body);
-      font-variant-numeric: tabular-nums;
-      text-align: right;
+      background: var(--ground);
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
     }
 
-    .op-sign {
-      color: var(--muted);
-      font-size: var(--fs-body);
+    .preset-btn:hover {
+      border-color: var(--control);
+      color: var(--text);
     }
 
     .smoke-status-line {
@@ -583,15 +571,26 @@ function renderDashboard({
       margin-bottom: 8px;
     }
 
+    .smoke-http.is-ok {
+      color: var(--positive);
+      font-weight: 600;
+    }
+
+    .smoke-http.is-err {
+      color: var(--negative);
+      font-weight: 600;
+    }
+
     .code-output {
       margin: 0;
-      padding: 12px 14px;
+      padding: 14px 16px;
+      min-height: 118px;
       background: var(--ground);
       border: 1px solid var(--border);
       border-radius: var(--radius-card);
       color: var(--chart-1);
-      font-size: 12px;
-      line-height: 1.5;
+      font-size: 13px;
+      line-height: 1.55;
       overflow-x: auto;
     }
 
@@ -710,7 +709,10 @@ function renderDashboard({
       .kpi-cell:nth-child(2) {
         border-bottom: 1px solid var(--rule);
       }
-      .split-row {
+    }
+
+    @media (max-width: 960px) {
+      .smoke-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -898,40 +900,38 @@ function renderDashboard({
         </div>
       </section>
 
-      <section class="split-row">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Thời gian chạy Workflow</h2>
-              <span class="card-sub" id="chart-source-label">Dữ liệu thực tế · giây (ngưỡng mục tiêu 30 s)</span>
+      <section class="card" id="sec-smoke" aria-label="Smoke Test API">
+        <div class="smoke-grid">
+          <div class="smoke-controls">
+            <div class="table-header-row" style="margin-bottom: 0;">
+              <div>
+                <h2 class="card-title" style="margin: 0; font-size: 16px; font-weight: 600;">Smoke Test /api/sum</h2>
+                <span class="card-sub" id="smoke-mode" style="color: var(--muted);">${vercelActive ? 'Live Vercel API' : 'Static Client Preview'}</span>
+              </div>
             </div>
-            <div class="chart-legend">
-              <span class="legend-item"><span class="legend-swatch" style="background: var(--chart-3);"></span>Pass</span>
-              <span class="legend-item"><span class="legend-swatch" style="background: var(--negative);"></span>Fail</span>
-            </div>
-          </div>
-          <div class="chart-wrap" id="duration-chart" role="img" aria-label="Biểu đồ thời gian chạy các workflow CI/CD theo giây"></div>
-        </div>
 
-        <div class="card smoke-panel" id="sec-smoke">
-          <div>
-            <div class="card-header">
-              <h2 class="card-title">Smoke Test /api/sum</h2>
-              <span class="card-sub" id="smoke-mode">${vercelActive ? 'Live Vercel API' : 'Static Client Preview'}</span>
-            </div>
+            <div class="endpoint-line"><code id="smoke-endpoint-preview">GET /api/sum?a=2&amp;b=3</code></div>
+
             <form class="smoke-form" id="smoke-form">
               <label for="input-a" class="muted-text">a</label>
-              <input id="input-a" class="num-input" type="number" value="2" />
+              <input id="input-a" class="num-input" type="text" inputmode="decimal" value="2" />
               <span class="op-sign">+</span>
               <label for="input-b" class="muted-text">b</label>
-              <input id="input-b" class="num-input" type="number" value="3" />
-              <button type="submit" class="btn-secondary" id="btn-smoke-run">Chạy test</button>
+              <input id="input-b" class="num-input" type="text" inputmode="decimal" value="3" />
+              <button type="submit" class="btn-secondary btn-smoke-run" id="btn-smoke-run">Chạy test</button>
             </form>
+
+            <div class="preset-row" aria-label="Mẫu test nhanh">
+              <span class="muted-text">Test nhanh:</span>
+              <button type="button" class="preset-btn tabular" data-preset-a="2" data-preset-b="3">2 + 3</button>
+              <button type="button" class="preset-btn tabular" data-preset-a="15" data-preset-b="27">15 + 27</button>
+              <button type="button" class="preset-btn" data-preset-a="abc" data-preset-b="3">Lỗi 400 (abc + 3)</button>
+            </div>
           </div>
 
           <div>
             <div class="smoke-status-line tabular">
-              <span id="smoke-http">200 OK</span>
+              <span id="smoke-http" class="smoke-http is-ok">200 OK</span>
               <span id="smoke-time">Sẵn sàng</span>
             </div>
             <pre class="code-output" id="smoke-output"><code>{
@@ -1108,61 +1108,10 @@ function renderDashboard({
         }
       }
 
-      function renderChart(runs) {
-        const container = $('duration-chart');
-        const chartRuns = runs.slice(0, 6).reverse();
-        if (chartRuns.length === 0) {
-          container.innerHTML = '<div class="empty-state">Chưa có dữ liệu biểu đồ.</div>';
-          return;
-        }
-
-        const W = 760;
-        const H = 172;
-        const padL = 36;
-        const padR = 16;
-        const padT = 14;
-        const padB = 28;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
-
-        const maxVal = Math.max(45, ...chartRuns.map((r) => r.durationSec));
-        const yTop = Math.ceil(maxVal / 15) * 15;
-        const yTicks = [0, Math.round(yTop / 3), Math.round((yTop * 2) / 3), yTop];
-
-        const barSlot = plotW / chartRuns.length;
-        const barW = Math.min(54, Math.max(20, barSlot * 0.45));
-
-        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">';
-
-        for (const t of yTicks) {
-          const y = padT + plotH - (t / yTop) * plotH;
-          const stroke = t === 0 ? '#3a3a3e' : '#222224';
-          svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + stroke + '" stroke-width="1" />';
-          svg += '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" fill="#8a8c92" font-size="11" text-anchor="end" font-family="Public Sans, sans-serif">' + t + '</text>';
-        }
-
-        if (yTop >= 30) {
-          const yRef = padT + plotH - (30 / yTop) * plotH;
-          svg += '<line x1="' + padL + '" y1="' + yRef.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yRef.toFixed(1) + '" stroke="#8a8c92" stroke-width="1" stroke-dasharray="4 4" />';
-        }
-
-        chartRuns.forEach((run, idx) => {
-          const x = padL + idx * barSlot + (barSlot - barW) / 2;
-          const barH = Math.max(2, (run.durationSec / yTop) * plotH);
-          const y = padT + plotH - barH;
-          const fill = run.status === 'Fail' ? '#e5566f' : '#4a8ad6';
-          const shortLabel = '#' + String(run.id).slice(-5) + ' (' + run.sha + ')';
-
-          svg += '<g>';
-          svg += '<title>' + run.name + ' · #' + run.id + ' · ' + run.status + ' · ' + run.durationSec + 's</title>';
-          svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" fill="' + fill + '" />';
-          svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" fill="#f2f2f3" font-size="11" font-weight="600" text-anchor="middle" font-family="Public Sans, sans-serif">' + run.durationSec + 's</text>';
-          svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 8) + '" fill="#8a8c92" font-size="11" text-anchor="middle" font-family="Public Sans, sans-serif">' + shortLabel + '</text>';
-          svg += '</g>';
-        });
-
-        svg += '</svg>';
-        container.innerHTML = svg;
+      function updateEndpointPreview() {
+        const rawA = $('input-a').value.trim();
+        const rawB = $('input-b').value.trim();
+        $('smoke-endpoint-preview').textContent = 'GET /api/sum?a=' + encodeURIComponent(rawA) + '&b=' + encodeURIComponent(rawB);
       }
 
       function renderTable() {
@@ -1231,18 +1180,23 @@ function renderDashboard({
 
       async function runSmokeTest(e) {
         if (e) e.preventDefault();
-        const a = Number($('input-a').value);
-        const b = Number($('input-b').value);
+        const rawA = $('input-a').value.trim();
+        const rawB = $('input-b').value.trim();
+        const a = rawA === '' ? NaN : Number(rawA);
+        const b = rawB === '' ? NaN : Number(rawB);
         const httpEl = $('smoke-http');
         const timeEl = $('smoke-time');
         const outEl = $('smoke-output').querySelector('code');
         const btn = $('btn-smoke-run');
+        updateEndpointPreview();
 
         if (activeTarget === 'pages') {
-          const payload = Number.isNaN(a) || Number.isNaN(b)
+          const invalid = Number.isNaN(a) || Number.isNaN(b);
+          const payload = invalid
             ? { error: 'Invalid numbers: a and b must be numeric' }
             : { a, b, sum: a + b };
-          httpEl.textContent = 'Client Preview';
+          httpEl.textContent = invalid ? '400 Error (Client Preview)' : '200 OK (Client Preview)';
+          httpEl.className = 'smoke-http ' + (invalid ? 'is-err' : 'is-ok');
           timeEl.textContent = '0 ms (Static)';
           outEl.textContent = JSON.stringify(payload, null, 2);
           return;
@@ -1250,16 +1204,19 @@ function renderDashboard({
 
         btn.disabled = true;
         httpEl.textContent = 'Đang gọi…';
+        httpEl.className = 'smoke-http';
         const t0 = performance.now();
         try {
-          const res = await fetch(getVercelApiBase() + '/api/sum?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b));
+          const res = await fetch(getVercelApiBase() + '/api/sum?a=' + encodeURIComponent(rawA) + '&b=' + encodeURIComponent(rawB));
           const ms = Math.round(performance.now() - t0);
           const json = await res.json();
-          httpEl.textContent = res.status + ' ' + (res.ok ? 'OK' : 'Error');
+          httpEl.textContent = res.status + ' ' + (res.ok ? 'OK' : 'Bad Request');
+          httpEl.className = 'smoke-http ' + (res.ok ? 'is-ok' : 'is-err');
           timeEl.textContent = ms + ' ms';
           outEl.textContent = JSON.stringify(json, null, 2);
         } catch (err) {
           httpEl.textContent = 'Fallback local';
+          httpEl.className = 'smoke-http';
           timeEl.textContent = 'Offline';
           outEl.textContent = JSON.stringify({ a, b, sum: a + b }, null, 2);
         } finally {
@@ -1297,13 +1254,11 @@ function renderDashboard({
             };
           });
           noteEl.textContent = 'Live GitHub Public API · Cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN');
-          $('chart-source-label').textContent = 'Live GitHub API · giây (ngưỡng mục tiêu 30 s)';
         } catch (err) {
           allRuns = [...FALLBACK_RUNS];
           noteEl.textContent = 'Dữ liệu thực tế đóng gói sẵn (GitHub API tạm không khả dụng)';
         }
         computeAndRenderMetrics(allRuns);
-        renderChart(allRuns);
         renderTable();
       }
 
@@ -1345,11 +1300,20 @@ function renderDashboard({
 
       $('btn-health-check').addEventListener('click', probeHealth);
       $('smoke-form').addEventListener('submit', runSmokeTest);
+      $('input-a').addEventListener('input', updateEndpointPreview);
+      $('input-b').addEventListener('input', updateEndpointPreview);
+      document.querySelectorAll('[data-preset-a]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('input-a').value = btn.dataset.presetA;
+          $('input-b').value = btn.dataset.presetB;
+          runSmokeTest();
+        });
+      });
       $('btn-refresh-runs').addEventListener('click', fetchGitHubRuns);
 
       renderTarget();
+      updateEndpointPreview();
       computeAndRenderMetrics(allRuns);
-      renderChart(allRuns);
       renderTable();
       probeHealth();
       fetchGitHubRuns();
