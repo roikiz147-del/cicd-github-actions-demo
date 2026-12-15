@@ -3,7 +3,7 @@ const express = require('express');
 const app = express();
 app.use(express.json());
 
-const APP_VERSION = process.env.APP_VERSION || '1.0.0';
+const APP_VERSION = process.env.APP_VERSION || '1.1.0';
 const CLOUD_PROVIDER = process.env.CLOUD_PROVIDER || 'local';
 
 // Simple HTML dashboard so the deployed URL looks great in a browser
